@@ -1,0 +1,98 @@
+spring:
+  profiles:
+    active: local
+  application:
+    name: ebike-management
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        #server-addr: 192.168.2.137:18848,192.168.2.139:18848
+        server-addr: 192.168.254.130:8848
+        #server-addr: 47.102.46.97:8848
+        #server-addr: 127.0.0.1:8848
+        namespace: 5dae8398-f4ad-463c-9e6c-f160833992dc
+        group: xyy
+        register-enabled: true
+        username: uushare-yf
+        password: uushare-yf
+        ip: ${HOST_IP}
+      config:
+        file-extension: yml
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        namespace: ${spring.cloud.nacos.discovery.namespace}
+        group: ${spring.cloud.nacos.discovery.group}
+        prefix: ${spring.application.name}
+        username: uushare-yf
+        password: uushare-yf
+        extension-configs:
+          - data-id: elastic-search.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: kafka.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: redis.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: mysql.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: fast_id.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: aliyun_oss.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: aliyun_sls.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: scheduler_address.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+          - data-id: scheduler_executor.yaml
+            group: ${spring.application.name}
+            refresh: true
+          - data-id: map-service.yaml
+            group: ${spring.cloud.nacos.config.group}_ops
+            refresh: true
+---
+server:
+  port: 8083
+  tomcat:
+    threads:
+      max: 1000
+    accept-count: 1000
+    max-connections: 20000
+
+  # 公共配置
+netty:
+  # 主端口配置（10001）
+  main:
+    port: 10001
+    boss-threads: 2
+    worker-threads: 8
+    enable-core-biz: true # 启用核心业务
+    idle-timeout: 300
+  # 备份端口配置（20001）
+  backup:
+    port: 20001
+    boss-threads: 1
+    worker-threads: 4
+    enable-core-biz: false # 禁用核心业务（降级）
+    idle-timeout: 600
+    only-accept-reconnect: true # 仅接受重连设备
+  # 公共配置
+  backlog: 1024
+  keep-alive: true
+  json-max-frame-size: 20480
+
+logging:
+  level:
+    com.baomidou.mybatisplus: DEBUG
+
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

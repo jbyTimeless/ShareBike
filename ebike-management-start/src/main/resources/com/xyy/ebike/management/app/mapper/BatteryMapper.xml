@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xyy.ebike.management.app.mapper.BatteryMapper">
+
+    <select id="selectNearby" resultType="com.xyy.ebike.management.api.dataobject.DeviceBatteryDO" parameterType="com.xyy.ebike.management.api.co.LocationCmd">
+        SELECT *
+        FROM (
+            SELECT *,
+                ROUND(
+                    6371 * 2 * ASIN(
+                        SQRT(
+                            POWER(SIN((RADIANS(#{cmd.latitude}) - RADIANS(latitude)) / 2), 2) +
+                            COS(RADIANS(latitude)) * COS(RADIANS(#{cmd.latitude})) *
+                            POWER(SIN((RADIANS(#{cmd.longitude}) - RADIANS(longitude)) / 2), 2)
+                        )
+                    ), 2
+                ) AS distance
+            FROM t_management_device_battery_record
+            <where>
+                <if test='cmd.isBatteryOnline == "1"'>
+                    update_time &gt; NOW() - INTERVAL 15 MINUTE
+                </if>
+                <if test='cmd.isBatteryOnline == "2"'>
+                    update_time &lt;= NOW() - INTERVAL 15 MINUTE
+                </if>
+            </where>
+        ) t
+        <where>
+            <if test="cmd.radius != null">AND distance &lt; #{cmd.radius}</if>
+            <if test="cmd.devId != null">AND t.dev_id = #{cmd.devId}</if>
+            <if test="cmd.minSoc != null">AND t.soc &gt;= #{cmd.minSoc}</if>
+            <if test="cmd.batteryStatus != null">AND t.battery_status = #{cmd.batteryStatus}</if>
+        </where>
+        ORDER BY distance ASC
+    </select>
+
+
+
+</mapper>

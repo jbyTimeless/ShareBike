@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.xyy.ebike.management.app.mapper.MainboardCabinetBindMapper">
+
+    <select id="selectOneByField" resultType="com.xyy.ebike.management.api.dataobject.MainboardCabinetBindDO">
+        SELECT * FROM t_management_mainboard_cabinet_bind
+        <include refid="CommonConditions"/>
+        LIMIT 1
+    </select>
+    <select id="selectListByField" resultType="com.xyy.ebike.management.api.dataobject.MainboardCabinetBindDO">
+        SELECT * FROM t_management_mainboard_cabinet_bind
+        <include refid="CommonConditions"/>
+    </select>
+
+    <sql id="CommonConditions">
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="cabinetNo != null and cabinetNo != ''">
+                AND cabinet_no = #{cabinetNo}
+            </if>
+            <if test="mainboardId != null and mainboardId != ''">
+                AND mainboard_id = #{mainboardId}
+            </if>
+            <if test="lastMainboardId != null and lastMainboardId != ''">
+                AND last_mainboard_id = #{lastMainboardId}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                AND create_by = #{createBy}
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                AND update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                AND update_time = #{updateTime}
+            </if>
+            <if test="updateDate != null">
+                AND update_time BETWEEN #{updateDate} AND DATE_ADD(#{updateDate}, INTERVAL 1 DAY)
+            </if>
+            <if test="createDate != null">
+                AND create_time BETWEEN #{createDate} AND DATE_ADD(#{createDate}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </sql>
+</mapper>

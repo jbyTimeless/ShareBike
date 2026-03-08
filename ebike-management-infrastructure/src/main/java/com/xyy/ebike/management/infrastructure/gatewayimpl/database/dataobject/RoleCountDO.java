@@ -1,0 +1,15 @@
+package com.xyy.ebike.management.infrastructure.gatewayimpl.database.dataobject;
+
+import lombok.Data;
+
+/**
+ * @author liu'li'yi
+ * @description
+ * @date 2023/04/27 14:00
+ */
+@Data
+public class RoleCountDO {
+    private Long roleId;
+
+    private Integer count;
+}

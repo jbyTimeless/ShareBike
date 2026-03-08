@@ -1,0 +1,44 @@
+package com.xyy.ebike.management.api.query;
+
+
+import com.baomidou.mybatisplus.core.metadata.OrderItem;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+public class CabinetPageQuery {
+
+
+    //换电柜编码
+    private String cabinetNo;
+
+    //主板id
+    private String mainBoardNo;
+
+    //页码
+    private Integer pageNum = 1 ;
+
+    //每页数量
+    private Integer pageSize = 10;
+
+    private Integer siteId;
+
+    private String memberOf;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime startTime = null;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime endTime = null;
+
+    /**
+     * 排序字段
+     */
+    private List<OrderItem> orders = null;
+
+    private Boolean searchCount = true ;
+
+}

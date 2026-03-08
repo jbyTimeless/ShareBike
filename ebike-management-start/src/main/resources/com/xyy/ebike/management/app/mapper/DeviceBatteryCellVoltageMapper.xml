@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--/**
+ * @author JIA BOYAN
+ * date 2025/07/16
+ * @Description TODO 更新什么字段生成总的单条sql优化速度
+ */-->
+<mapper namespace="com.xyy.ebike.management.app.mapper.DeviceBatteryCellVoltageMapper">
+    <!-- 批量更新：适配两种场景（只更新状态/只更新电池SN） -->
+    <update id="batchUpdate">
+        UPDATE t_management_device_battery_cell_voltage
+        SET
+        <!-- 只在更新电池SN的场景下生成该字段的更新语句 -->
+        <if test="list != null and list.size() > 0 and list[0].cellVoltage != null">
+            cell_voltage = CASE cell_name
+            <foreach collection="list" item="item">
+                WHEN #{item.cellName} THEN #{item.cellVoltage}
+            </foreach>
+            ELSE cell_voltage
+            END,
+        </if>
+
+        <!-- 必更新事务号 -->
+        txn_no = CASE cell_name
+        <foreach collection="list" item="item">
+            WHEN #{item.cellName} THEN #{item.txnNo}
+        </foreach>
+        ELSE txn_no
+        END
+
+        WHERE dev_id = #{list[0].devId}
+        AND cell_name IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.cellName}
+        </foreach>
+    </update>
+
+
+</mapper>

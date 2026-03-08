@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--/**
+ * @author JIA BOYAN
+ * date 2025/07/16
+ * @Description TODO 更新什么字段生成总的单条sql优化速度
+ */-->
+<mapper namespace="com.xyy.ebike.management.app.mapper.DeviceBatterySwapCabinetMapper">
+    <insert id="saveOrUpdateByDevId" parameterType="com.xyy.ebike.management.api.dataobject.DeviceBatterySwapCabinetDO">
+        INSERT INTO t_management_device_batteryswapcabinet (
+            dev_id,
+            csq,
+            iccid,
+            imei,
+            longitude,
+            latitude,
+            cabStatus,
+            cabVoltage,
+            cabCurrent,
+            cabPower,
+            cabElectricity,
+            cabIsEnable,
+            cabDoorNum,
+            availableBatNum_48v,
+            availableBatNum_60v,
+            availableBatNum_72v,
+            maxChgCurrent,
+            isWaterFP,
+            fireProtecSta,
+            fireFightBatVoltage,
+            fireFightBatCurrent,
+            fireFightPumpCurrent,
+            smokeSta,
+            waterSta,
+            cabTemperature,
+            fanSta,
+            ledSta,
+            mainSwVer,
+            mainHwVer,
+            upsFwVer,
+            CabTmpThreshold,
+            CabVolum,
+            CabReboot,
+            SocThreshold,
+            qrCode,
+            rumTime,
+            txn_no,
+            create_time,
+            update_time
+        ) VALUES (
+                     #{devId},
+                     #{csq},
+                     #{iccid},
+                     #{imei},
+                     #{longitude},
+                     #{latitude},
+                     #{cabStatus},
+                     #{cabVoltage},
+                     #{cabCurrent},
+                     #{cabPower},
+                     #{cabElectricity},
+                     #{cabIsEnable},
+                     #{cabDoorNum},
+                     #{availableBatNum48v},
+                     #{availableBatNum60v},
+                     #{availableBatNum72v},
+                     #{maxChgCurrent},
+                     #{isWaterFP},
+                     #{fireProtecSta},
+                     #{fireFightBatVoltage},
+                     #{fireFightBatCurrent},
+                     #{fireFightPumpCurrent},
+                     #{smokeSta},
+                     #{waterSta},
+                     #{cabTemperature},
+                     #{fanSta},
+                     #{ledSta},
+                     #{mainSwVer},
+                     #{mainHwVer},
+                     #{upsFwVer},
+                     #{cabTmpThreshold},
+                     #{cabVolum},
+                     #{cabReboot},
+                     #{socThreshold},
+                     #{qrCode},
+                     #{rumTime},
+                     #{txnNo},
+                     NOW(),  -- 使用数据库当前时间
+                     NOW()   -- 使用数据库当前时间
+                 )
+            ON DUPLICATE KEY UPDATE
+                                 csq = IF(VALUES(csq) IS NULL, csq, VALUES(csq)),
+                                 iccid = IF(VALUES(iccid) IS NULL, iccid, VALUES(iccid)),
+                                 imei = IF(VALUES(imei) IS NULL, imei, VALUES(imei)),
+                                 longitude = IF(VALUES(longitude) IS NULL, longitude, VALUES(longitude)),
+                                 latitude = IF(VALUES(latitude) IS NULL, latitude, VALUES(latitude)),
+                                 cabStatus = IF(VALUES(cabStatus) IS NULL, cabStatus, VALUES(cabStatus)),
+                                 cabVoltage = IF(VALUES(cabVoltage) IS NULL, cabVoltage, VALUES(cabVoltage)),
+                                 cabCurrent = IF(VALUES(cabCurrent) IS NULL, cabCurrent, VALUES(cabCurrent)),
+                                 cabPower = IF(VALUES(cabPower) IS NULL, cabPower, VALUES(cabPower)),
+                                 cabElectricity = IF(VALUES(cabElectricity) IS NULL, cabElectricity, VALUES(cabElectricity)),
+                                 cabIsEnable = IF(VALUES(cabIsEnable) IS NULL, cabIsEnable, VALUES(cabIsEnable)),
+                                 cabDoorNum = IF(VALUES(cabDoorNum) IS NULL, cabDoorNum, VALUES(cabDoorNum)),
+                                 availableBatNum_48v = IF(VALUES(availableBatNum_48v) IS NULL, availableBatNum_48v, VALUES(availableBatNum_48v)),
+                                 availableBatNum_60v = IF(VALUES(availableBatNum_60v) IS NULL, availableBatNum_60v, VALUES(availableBatNum_60v)),
+                                 availableBatNum_72v = IF(VALUES(availableBatNum_72v) IS NULL, availableBatNum_72v, VALUES(availableBatNum_72v)),
+                                 availableEmptyDoorNum = IF(VALUES(availableEmptyDoorNum) IS NULL, availableEmptyDoorNum, VALUES(availableEmptyDoorNum)),
+                                 maxChgCurrent = IF(VALUES(maxChgCurrent) IS NULL, maxChgCurrent, VALUES(maxChgCurrent)),
+                                 isWaterFP = IF(VALUES(isWaterFP) IS NULL, isWaterFP, VALUES(isWaterFP)),
+                                 fireProtecSta = IF(VALUES(fireProtecSta) IS NULL, fireProtecSta, VALUES(fireProtecSta)),
+                                 fireFightBatVoltage = IF(VALUES(fireFightBatVoltage) IS NULL, fireFightBatVoltage, VALUES(fireFightBatVoltage)),
+                                 fireFightBatCurrent = IF(VALUES(fireFightBatCurrent) IS NULL, fireFightBatCurrent, VALUES(fireFightBatCurrent)),
+                                 fireFightPumpCurrent = IF(VALUES(fireFightPumpCurrent) IS NULL, fireFightPumpCurrent, VALUES(fireFightPumpCurrent)),
+                                 smokeSta = IF(VALUES(smokeSta) IS NULL, smokeSta, VALUES(smokeSta)),
+                                 waterSta = IF(VALUES(waterSta) IS NULL, waterSta, VALUES(waterSta)),
+                                 cabTemperature = IF(VALUES(cabTemperature) IS NULL, cabTemperature, VALUES(cabTemperature)),
+                                 fanSta = IF(VALUES(fanSta) IS NULL, fanSta, VALUES(fanSta)),
+                                 ledSta = IF(VALUES(ledSta) IS NULL, ledSta, VALUES(ledSta)),
+                                 mainSwVer = IF(VALUES(mainSwVer) IS NULL, mainSwVer, VALUES(mainSwVer)),
+                                 mainHwVer = IF(VALUES(mainHwVer) IS NULL, mainHwVer, VALUES(mainHwVer)),
+                                 upsFwVer = IF(VALUES(upsFwVer) IS NULL, upsFwVer, VALUES(upsFwVer)),
+                                 CabTmpThreshold = IF(VALUES(CabTmpThreshold) IS NULL, CabTmpThreshold, VALUES(CabTmpThreshold)),
+                                 CabVolum = IF(VALUES(CabVolum) IS NULL, CabVolum, VALUES(CabVolum)),
+                                 CabReboot = IF(VALUES(CabReboot) IS NULL, CabReboot, VALUES(CabReboot)),
+                                 SocThreshold = IF(VALUES(SocThreshold) IS NULL, SocThreshold, VALUES(SocThreshold)),
+                                 qrCode = IF(VALUES(qrCode) IS NULL, qrCode, VALUES(qrCode)),
+                                 rumTime = IF(VALUES(rumTime) IS NULL, rumTime, VALUES(rumTime)),
+                                 txn_no = IF(VALUES(txn_no) IS NULL, txn_no, VALUES(txn_no)),
+                                 update_time = NOW()  -- 仅更新时刷新时间
+    </insert>
+
+
+    <!-- 仅根据dev_id执行更新操作 -->
+    <update id="updateByDevId" parameterType="com.xyy.ebike.management.api.dataobject.DeviceBatterySwapCabinetDO">
+        UPDATE t_management_device_batteryswapcabinet
+        SET
+            csq = IF(#{csq} IS NULL, csq, #{csq}),
+            iccid = IF(#{iccid} IS NULL, iccid, #{iccid}),
+            imei = IF(#{imei} IS NULL, imei, #{imei}),
+            longitude = IF(#{longitude} IS NULL, longitude, #{longitude}),
+            latitude = IF(#{latitude} IS NULL, latitude, #{latitude}),
+            cabStatus = IF(#{cabStatus} IS NULL, cabStatus, #{cabStatus}),
+            cabVoltage = IF(#{cabVoltage} IS NULL, cabVoltage, #{cabVoltage}),
+            cabCurrent = IF(#{cabCurrent} IS NULL, cabCurrent, #{cabCurrent}),
+            cabPower = IF(#{cabPower} IS NULL, cabPower, #{cabPower}),
+            cabElectricity = IF(#{cabElectricity} IS NULL, cabElectricity, #{cabElectricity}),
+            cabIsEnable = IF(#{cabIsEnable} IS NULL, cabIsEnable, #{cabIsEnable}),
+            cabDoorNum = IF(#{cabDoorNum} IS NULL, cabDoorNum, #{cabDoorNum}),
+            availableBatNum_48v = IF(#{availableBatNum48v} IS NULL, availableBatNum_48v, #{availableBatNum48v}),
+            availableBatNum_60v = IF(#{availableBatNum60v} IS NULL, availableBatNum_60v, #{availableBatNum60v}),
+            availableBatNum_72v = IF(#{availableBatNum72v} IS NULL, availableBatNum_72v, #{availableBatNum72v}),
+            availableEmptyDoorNum = IF(#{availableEmptyDoorNum} IS NULL, availableEmptyDoorNum, #{availableEmptyDoorNum}),
+            maxChgCurrent = IF(#{maxChgCurrent} IS NULL, maxChgCurrent, #{maxChgCurrent}),
+            isWaterFP = IF(#{isWaterFP} IS NULL, isWaterFP, #{isWaterFP}),
+            fireProtecSta = IF(#{fireProtecSta} IS NULL, fireProtecSta, #{fireProtecSta}),
+            fireFightBatVoltage = IF(#{fireFightBatVoltage} IS NULL, fireFightBatVoltage, #{fireFightBatVoltage}),
+            fireFightBatCurrent = IF(#{fireFightBatCurrent} IS NULL, fireFightBatCurrent, #{fireFightBatCurrent}),
+            fireFightPumpCurrent = IF(#{fireFightPumpCurrent} IS NULL, fireFightPumpCurrent, #{fireFightPumpCurrent}),
+            smokeSta = IF(#{smokeSta} IS NULL, smokeSta, #{smokeSta}),
+            waterSta = IF(#{waterSta} IS NULL, waterSta, #{waterSta}),
+            cabTemperature = IF(#{cabTemperature} IS NULL, cabTemperature, #{cabTemperature}),
+            fanSta = IF(#{fanSta} IS NULL, fanSta, #{fanSta}),
+            ledSta = IF(#{ledSta} IS NULL, ledSta, #{ledSta}),
+            mainSwVer = IF(#{mainSwVer} IS NULL, mainSwVer, #{mainSwVer}),
+            mainHwVer = IF(#{mainHwVer} IS NULL, mainHwVer, #{mainHwVer}),
+            upsFwVer = IF(#{upsFwVer} IS NULL, upsFwVer, #{upsFwVer}),
+            CabTmpThreshold = IF(#{cabTmpThreshold} IS NULL, CabTmpThreshold, #{cabTmpThreshold}),
+            CabVolum = IF(#{cabVolum} IS NULL, CabVolum, #{cabVolum}),
+            CabReboot = IF(#{cabReboot} IS NULL, CabReboot, #{cabReboot}),
+            SocThreshold = IF(#{socThreshold} IS NULL, SocThreshold, #{socThreshold}),
+            qrCode = IF(#{qrCode} IS NULL, qrCode, #{qrCode}),
+            rumTime = IF(#{rumTime} IS NULL, rumTime, #{rumTime}),
+            txn_no = IF(#{txnNo} IS NULL, txn_no, #{txnNo}),
+            operate_time = #{operateTime},
+            update_time = NOW()
+        WHERE dev_id = #{devId}
+    </update>
+
+    <select id="cabMap" resultType="com.xyy.ebike.management.api.vo.CabMapVo">
+        SELECT
+            mcb.cabinet_no AS cabinetNo,
+            dbs.dev_id AS mainboardNo,
+            dbs.longitude AS longitude,
+            dbs.latitude AS latitude,
+            dbs.site_id AS siteId,
+            ss.site_name AS siteName,
+            ss.site_no AS siteNo,
+            ss.site_type AS siteType
+        FROM
+            t_management_device_batteryswapcabinet dbs
+                LEFT JOIN
+            t_management_mainboard_cabinet_bind mcb
+            ON dbs.dev_id = mcb.mainboard_id
+                LEFT JOIN
+            service_sites ss
+            ON dbs.site_id = ss.id
+        WHERE
+            ss.deleted_at IS NULL
+          AND dbs.cabIsEnable = 1
+          AND dbs.dev_id IS NOT NULL
+          AND dbs.dev_id != ''
+      AND mcb.cabinet_no IS NOT NULL
+      AND mcb.cabinet_no != ''
+    </select>
+
+</mapper>

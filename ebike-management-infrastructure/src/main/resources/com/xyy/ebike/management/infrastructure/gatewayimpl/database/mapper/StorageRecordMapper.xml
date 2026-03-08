@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xyy.ebike.management.infrastructure.gatewayimpl.database.mapper.StorageRecordMapper">
+  <select id="pageList" parameterType="com.xyy.ebike.management.domain.query.RecordDomainQuery" resultType="com.xyy.ebike.management.domain.entity.StorageRecordEntity">
+
+      select sr.id, scc.id as storageComponentId, scc.component_name as componentName,sr.component_classify as componentClassify, sr.operation_type as
+      operationType,
+      sr.operation_num as operationNum,sr.operation_time as operationTime,
+      sr.tenant_id as tenantId,sr.created_at as createdAt,sr.created_pin as createdPin,sr.updated_at as updatedAt,
+      sr.updated_pin as updatedPin, sr.version, sr.iz_del as izDel,
+      u1.name as receiver,u1.phone as receiverPhone,u2.name as operator,
+      u2.phone as operatorPhone
+      from t_management_storage_record sr
+      inner join t_management_storage_component_configuration scc on scc.id = sr.storage_component_id
+      left join t_management_user u1 on sr.receiver = u1.pin and u1.iz_del = 0
+      left join t_management_user u2 on sr.operator = u2.pin and u2.iz_del = 0
+      where sr.iz_del = 0
+      <if test='query.componentName != null and query.componentName != ""'>and scc.component_name =
+          #{query.componentName}
+      </if>
+      <if test='query.operationType != null '>and sr.operation_type = #{query.operationType}</if>
+      <if test='query.startOperationTime != null '>and sr.operation_time >= #{query.startOperationTime}</if>
+      <if test='query.endOperationTime != null '>and #{query.endOperationTime} >= sr.operation_time</if>
+      <if test='query.keyWord != null and query.keyWord != ""'>and (u1.name like concat('%', #{query.keyWord}, '%')
+          or u1.phone like concat('%', #{query.keyWord}, '%')
+          or u2.name like concat('%', #{query.keyWord}, '%')
+          or u2.phone like concat('%', #{query.keyWord}, '%'))
+      </if>
+      order by sr.created_at desc
+  </select>
+
+</mapper>

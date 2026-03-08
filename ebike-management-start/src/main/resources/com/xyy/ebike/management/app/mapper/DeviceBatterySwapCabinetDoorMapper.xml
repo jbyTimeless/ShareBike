@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--/**
+ * @author JIA BOYAN
+ * date 2025/07/16
+ * @Description TODO 更新什么字段生成总的单条sql优化速度
+ */-->
+<mapper namespace="com.xyy.ebike.management.app.mapper.DeviceBatterySwapCabinetDoorMapper">
+
+    <!-- 批量更新：适配两种场景（只更新状态/只更新电池SN） -->
+    <update id="batchUpdate">
+        UPDATE t_management_device_batteryswapcabinet_door
+        SET
+        <!-- 只在更新电池SN的场景下生成该字段的更新语句 -->
+        <if test="list != null and list.size() > 0 and list[0].cabinetBatterySn != null">
+            cabinet_battery_sn = CASE door_id
+            <foreach collection="list" item="item">
+                WHEN #{item.doorId} THEN #{item.cabinetBatterySn}
+            </foreach>
+            ELSE cabinet_battery_sn
+            END,
+        </if>
+
+        <!-- 只在更新门状态的场景下生成该字段的更新语句 -->
+        <if test="list != null and list.size() > 0 and list[0].cabinetDoorStatus != null">
+            cabinet_door_status = CASE door_id
+            <foreach collection="list" item="item">
+                WHEN #{item.doorId} THEN #{item.cabinetDoorStatus}
+            </foreach>
+            ELSE cabinet_door_status
+            END,
+        </if>
+
+        <!-- 必更新事务号 -->
+        txn_no = CASE door_id
+        <foreach collection="list" item="item">
+            WHEN #{item.doorId} THEN #{item.txnNo}
+        </foreach>
+        ELSE txn_no
+        END
+
+        WHERE dev_id = #{list[0].devId}
+        AND door_id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.doorId}
+        </foreach>
+    </update>
+
+
+    <update id="batchUpdateDoor" parameterType="java.util.Map">
+        UPDATE t_management_device_batteryswapcabinet_door
+        <set>
+            <!-- 遍历每个字段，生成CASE WHEN语句 -->
+            <foreach collection="fieldGroup.entrySet()" item="entry" separator=",">
+                ${entry.key} = CASE <!-- 通过entry.key获取字段名 -->
+                <!-- 对当前字段，按doorId匹配更新值 -->
+                <foreach collection="entry.value" item="param">
+                    WHEN door_id = #{param.doorId} THEN #{param.value}
+                </foreach>
+                ELSE ${entry.key} <!-- 使用entry.key保持一致 -->
+                END
+            </foreach>
+        </set>
+        WHERE dev_id = #{devId}
+        AND door_id IN
+        <foreach collection="doorIds" item="doorId" open="(" separator="," close=")">
+            #{doorId}
+        </foreach>
+        <if test="txnNo != null">
+            AND txn_no = #{txnNo}
+        </if>
+    </update>
+
+
+    <insert id="batchInsertOrUpdate">
+        INSERT INTO t_management_device_batteryswapcabinet_door (
+        dev_id,
+        door_id,
+        txn_no,
+        doorSta,
+        batChgSta,
+        batSn,
+        batVoltage,
+        batCurrent,
+        batSoc,
+        batSoh,
+        batSerialNum,
+        batSingleVoltage,
+        doorTemperature,
+        batMosTemp,
+        batTemp,
+        batPackTemp,
+        batChgDuration,
+        doorEnable,
+        batError,
+        batAlarm,
+        chargerSta,
+        doorError,
+        ptcSta,
+        batRequestVoltage,
+        unitFwVer,
+        create_time,
+        update_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.devId},
+            #{item.doorId},
+            #{item.txnNo},
+            #{item.doorSta},
+            #{item.batChgSta},
+            #{item.batSn},
+            #{item.batVoltage},
+            #{item.batCurrent},
+            #{item.batSoc},
+            #{item.batSoh},
+            #{item.batSerialNum},
+            #{item.batSingleVoltage},
+            #{item.doorTemperature},
+            #{item.batMosTemp},
+            #{item.batTemp},
+            #{item.batPackTemp},
+            #{item.batChgDuration},
+            #{item.doorEnable},
+            #{item.batError},
+            #{item.batAlarm},
+            #{item.chargerSta},
+            #{item.doorError},
+            #{item.ptcSta},
+            #{item.batRequestVoltage},
+            #{item.unitFwVer},
+            NOW(),
+            NOW()
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        txn_no = IF(VALUES(txn_no) IS NULL, txn_no, VALUES(txn_no)),
+        doorSta = IF(VALUES(doorSta) IS NULL, doorSta, VALUES(doorSta)),
+        batChgSta = IF(VALUES(batChgSta) IS NULL, batChgSta, VALUES(batChgSta)),
+        batSn = IF(VALUES(batSn) IS NULL, batSn, VALUES(batSn)),
+        batVoltage = IF(VALUES(batVoltage) IS NULL, batVoltage, VALUES(batVoltage)),
+        batCurrent = IF(VALUES(batCurrent) IS NULL, batCurrent, VALUES(batCurrent)),
+        batSoc = IF(VALUES(batSoc) IS NULL, batSoc, VALUES(batSoc)),
+        batSoh = IF(VALUES(batSoh) IS NULL, batSoh, VALUES(batSoh)),
+        batSerialNum = IF(VALUES(batSerialNum) IS NULL, batSerialNum, VALUES(batSerialNum)),
+        batSingleVoltage = IF(VALUES(batSingleVoltage) IS NULL, batSingleVoltage, VALUES(batSingleVoltage)),
+        doorTemperature = IF(VALUES(doorTemperature) IS NULL, doorTemperature, VALUES(doorTemperature)),
+        batMosTemp = IF(VALUES(batMosTemp) IS NULL, batMosTemp, VALUES(batMosTemp)),
+        batTemp = IF(VALUES(batTemp) IS NULL, batTemp, VALUES(batTemp)),
+        batPackTemp = IF(VALUES(batPackTemp) IS NULL, batPackTemp, VALUES(batPackTemp)),
+        batChgDuration = IF(VALUES(batChgDuration) IS NULL, batChgDuration, VALUES(batChgDuration)),
+        doorEnable = IF(VALUES(doorEnable) IS NULL, doorEnable, VALUES(doorEnable)),
+        batError = IF(VALUES(batError) IS NULL, batError, VALUES(batError)),
+        batAlarm = IF(VALUES(batAlarm) IS NULL, batAlarm, VALUES(batAlarm)),
+        chargerSta = IF(VALUES(chargerSta) IS NULL, chargerSta, VALUES(chargerSta)),
+        doorError = IF(VALUES(doorError) IS NULL, doorError, VALUES(doorError)),
+        ptcSta = IF(VALUES(ptcSta) IS NULL, ptcSta, VALUES(ptcSta)),
+        batRequestVoltage = IF(VALUES(batRequestVoltage) IS NULL, batRequestVoltage, VALUES(batRequestVoltage)),
+        unitFwVer = IF(VALUES(unitFwVer) IS NULL, unitFwVer, VALUES(unitFwVer)),
+        update_time = NOW()
+    </insert>
+
+
+    <insert id="batchInsertOrUpdateAndDeleteMore">
+        <!-- 1. 先执行批量插入或更新操作 -->
+        INSERT INTO t_management_device_batteryswapcabinet_door (
+        dev_id,
+        door_id,
+        txn_no,
+        doorSta,
+        batChgSta,
+        batSn,
+        batVoltage,
+        batCurrent,
+        batSoc,
+        batSoh,
+        batSerialNum,
+        batSingleVoltage,
+        doorTemperature,
+        batMosTemp,
+        batTemp,
+        batPackTemp,
+        batChgDuration,
+        doorEnable,
+        batError,
+        batAlarm,
+        chargerSta,
+        doorError,
+        ptcSta,
+        batRequestVoltage,
+        unitFwVer,
+        create_time,
+        update_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.devId},
+            #{item.doorId},
+            #{item.txnNo},
+            #{item.doorSta},
+            #{item.batChgSta},
+            #{item.batSn},
+            #{item.batVoltage},
+            #{item.batCurrent},
+            #{item.batSoc},
+            #{item.batSoh},
+            #{item.batSerialNum},
+            #{item.batSingleVoltage},
+            #{item.doorTemperature},
+            #{item.batMosTemp},
+            #{item.batTemp},
+            #{item.batPackTemp},
+            #{item.batChgDuration},
+            #{item.doorEnable},
+            #{item.batError},
+            #{item.batAlarm},
+            #{item.chargerSta},
+            #{item.doorError},
+            #{item.ptcSta},
+            #{item.batRequestVoltage},
+            #{item.unitFwVer},
+            NOW(),
+            NOW()
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        txn_no = IF(VALUES(txn_no) IS NULL, txn_no, VALUES(txn_no)),
+        doorSta = IF(VALUES(doorSta) IS NULL, doorSta, VALUES(doorSta)),
+        batChgSta = IF(VALUES(batChgSta) IS NULL, batChgSta, VALUES(batChgSta)),
+        batSn = IF(VALUES(batSn) IS NULL, batSn, VALUES(batSn)),
+        batVoltage = IF(VALUES(batVoltage) IS NULL, batVoltage, VALUES(batVoltage)),
+        batCurrent = IF(VALUES(batCurrent) IS NULL, batCurrent, VALUES(batCurrent)),
+        batSoc = IF(VALUES(batSoc) IS NULL, batSoc, VALUES(batSoc)),
+        batSoh = IF(VALUES(batSoh) IS NULL, batSoh, VALUES(batSoh)),
+        batSerialNum = IF(VALUES(batSerialNum) IS NULL, batSerialNum, VALUES(batSerialNum)),
+        batSingleVoltage = IF(VALUES(batSingleVoltage) IS NULL, batSingleVoltage, VALUES(batSingleVoltage)),
+        doorTemperature = IF(VALUES(doorTemperature) IS NULL, doorTemperature, VALUES(doorTemperature)),
+        batMosTemp = IF(VALUES(batMosTemp) IS NULL, batMosTemp, VALUES(batMosTemp)),
+        batTemp = IF(VALUES(batTemp) IS NULL, batTemp, VALUES(batTemp)),
+        batPackTemp = IF(VALUES(batPackTemp) IS NULL, batPackTemp, VALUES(batPackTemp)),
+        batChgDuration = IF(VALUES(batChgDuration) IS NULL, batChgDuration, VALUES(batChgDuration)),
+        doorEnable = IF(VALUES(doorEnable) IS NULL, doorEnable, VALUES(doorEnable)),
+        batError = IF(VALUES(batError) IS NULL, batError, VALUES(batError)),
+        batAlarm = IF(VALUES(batAlarm) IS NULL, batAlarm, VALUES(batAlarm)),
+        chargerSta = IF(VALUES(chargerSta) IS NULL, chargerSta, VALUES(chargerSta)),
+        doorError = IF(VALUES(doorError) IS NULL, doorError, VALUES(doorError)),
+        ptcSta = IF(VALUES(ptcSta) IS NULL, ptcSta, VALUES(ptcSta)),
+        batRequestVoltage = IF(VALUES(batRequestVoltage) IS NULL, batRequestVoltage, VALUES(batRequestVoltage)),
+        unitFwVer = IF(VALUES(unitFwVer) IS NULL, unitFwVer, VALUES(unitFwVer)),
+        update_time = NOW();
+
+        <!-- 2. 删除不在传入列表中的记录 -->
+        DELETE FROM t_management_device_batteryswapcabinet_door
+        WHERE EXISTS (
+        <!-- 只处理本次传入的dev_id对应的记录 -->
+        SELECT 1 FROM (
+        SELECT DISTINCT dev_id FROM (
+        <foreach collection="list" item="item" separator="UNION ALL">
+            SELECT #{item.devId} AS dev_id
+        </foreach>
+        ) AS tmp
+        ) AS distinct_devs
+        WHERE distinct_devs.dev_id = t_management_device_batteryswapcabinet_door.dev_id
+        )
+        AND (dev_id, door_id) NOT IN (
+        <!-- 保留传入列表中的记录 -->
+        <foreach collection="list" item="item" separator=",">
+            (#{item.devId}, #{item.doorId})
+        </foreach>
+        )
+    </insert>
+
+</mapper>

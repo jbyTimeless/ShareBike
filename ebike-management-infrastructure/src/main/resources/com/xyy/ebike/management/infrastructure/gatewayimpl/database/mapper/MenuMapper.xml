@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xyy.ebike.management.infrastructure.gatewayimpl.database.mapper.MenuMapper">
+
+    <!--手动数据库字段和实体类映射-->
+    <resultMap id="resMap" type="com.xyy.ebike.management.domain.entity.InterfacePermissionEntity">
+        <result property="roleId" column="role_id"></result>
+        <result property="tenantId" column="tenant_id"></result>
+        <!--一对多，方式一{就是查询的几个表里面的字段名不能有重复的}-->
+        <collection property="menuList" ofType="com.xyy.ebike.management.domain.entity.ApiPermissionEntity">
+            <id column="menu_id" jdbcType="INTEGER" property="id"/>
+            <result column="menu_name" jdbcType="VARCHAR" property="name"/>
+            <result column="apis" jdbcType="VARCHAR" property="apis"/>
+        </collection>
+    </resultMap>
+    <!--one To Many||注意一对多关系不能有相同的列，如果有相同的取别名，然后映射别名就可以了-->
+    <select id="selectInterfacePermission" resultMap="resMap">
+        SELECT r.tenant_id,r.`id` role_id,m.id menu_id,m.`name` menu_name,m.apis FROM `t_management_role` r
+        left JOIN t_management_menu_role mr on mr.role_id =  r.id and mr.iz_del = 0
+        LEFT JOIN t_management_menu m on m.id = mr.menu_id and m.iz_del = 0
+        where r.`status` = 1 and r.iz_del = 0;
+    </select>
+</mapper>

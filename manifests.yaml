@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebike-management-start
+  namespace: sharebike-982
+  labels:
+    app: ebike-management-start
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ebike-management-start
+  template:
+    metadata:
+      labels:
+        app: ebike-management-start
+    spec:
+      containers:
+      - name: ebike-management-start
+        image: ${IMAGE}
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            cpu: '2'
+            memory: 2Gi
+          requests:
+            cpu: 500m
+            memory: 512Mi        

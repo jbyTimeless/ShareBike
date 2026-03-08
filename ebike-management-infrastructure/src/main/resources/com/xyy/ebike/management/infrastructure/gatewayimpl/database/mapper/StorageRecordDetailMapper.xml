@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xyy.ebike.management.infrastructure.gatewayimpl.database.mapper.StorageRecordDetailMapper">
+    <select id="pageList" parameterType="com.xyy.ebike.management.domain.query.RecordDetailDomainQuery" resultType="com.xyy.ebike.management.domain.entity.StorageRecordDetailEntity">
+        select srd.id, srd.record_id as recordId, srd.component_no as componentNo, srd.brand, u.name as receiver,
+        srd.tenant_id as tenantId,srd.created_at as createdAt,srd.created_pin as createdPin,srd.updated_at as updatedAt,
+        srd.updated_pin as updatedPin, srd.version, srd.iz_del as izDel
+        from t_management_storage_record_detail srd
+        inner join t_management_storage_record sr on sr.id = srd.record_id and sr.iz_del = 0
+        left join t_management_user u on sr.receiver = u.pin and u.iz_del = 0
+        where srd.iz_del = 0
+        and srd.record_id = #{query.recordId}
+        order by srd.created_at desc
+    </select>
+
+</mapper>

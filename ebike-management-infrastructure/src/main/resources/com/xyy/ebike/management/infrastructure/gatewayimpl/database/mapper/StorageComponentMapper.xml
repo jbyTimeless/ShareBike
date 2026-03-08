@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xyy.ebike.management.infrastructure.gatewayimpl.database.mapper.StorageComponentMapper">
+    <select id="selectByComponentName" parameterType="java.lang.String" resultType="java.lang.Long">
+        select sc.id
+        from t_management_storage_component sc
+        inner join t_management_storage_batch sb on sb.id = sc.batch_id and sb.iz_del = 0
+        inner join t_management_storage_component_configuration scc on sb.storage_component_id = scc.id and scc.iz_del = 0
+        where sc.iz_del = 0
+        and scc.component_name = #{componentName}
+        order by sc.updated_at desc
+    </select>
+
+</mapper>
